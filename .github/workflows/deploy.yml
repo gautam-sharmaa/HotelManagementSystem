@@ -20,11 +20,11 @@ jobs:
         login-server: hotelmanagementacr.azurecr.io
         username: ${{ secrets.ACR_USERNAME }}
         password: ${{ secrets.ACR_PASSWORD }}
-
+        
     # 3. Docker Image Build karna aur ACR par Push karna (using unique git commit hash as tag)
     - name: Build and push Docker image
       run: |
-        docker build -t hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }} .
+        docker build -f "Hotlmanagemnet\Dockerfile" -t hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }} .
         docker push hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }}
 
     # 4. Azure me login karna (Service Principal ya Azure Login action se)
