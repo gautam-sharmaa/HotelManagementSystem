@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HotelManagementSystem.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")] // base route 
     public class WeatherForecastController : ControllerBase
     {
         private static readonly string[] Summaries =
@@ -21,6 +21,26 @@ namespace HotelManagementSystem.Controllers
                 Summary = Summaries[Random.Shared.Next(Summaries.Length)]
             })
             .ToArray();
+        }
+
+        //[HttpGet("hotels")]
+        [HttpGet]
+        [Route("/hotels")]
+        public IActionResult GetHotels()
+        {
+              var hotels = new[]
+                {
+                new { Id = 1, Name = "Taj Palace", Location = "New Delhi", Rating = 4.8 },
+                new { Id = 2, Name = "Grand Hyatt", Location = "Mumbai", Rating = 4.6 },
+                new { Id = 3, Name = "Marriott Resort", Location = "Goa", Rating = 4.7 }
+                };
+
+            return Ok(new
+            {
+                Message = "Hotel List fetched successfully from v2 image!",
+                Total = hotels.Length,
+                Data = hotels
+            });
         }
     }
 }
