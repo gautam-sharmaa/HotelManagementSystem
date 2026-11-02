@@ -32,7 +32,8 @@ namespace HotelManagementSystem.Controllers
                 {
                 new { Id = 1, Name = "Taj Palace", Location = "New Delhi", Rating = 4.8 },
                 new { Id = 2, Name = "Grand Hyatt", Location = "Mumbai", Rating = 4.6 },
-                new { Id = 3, Name = "Marriott Resort", Location = "Goa", Rating = 4.7 }
+                new { Id = 3, Name = "Marriott Resort", Location = "Goa", Rating = 4.7 },
+                new { Id = 3, Name = "Sprectrum Mall", Location = "Noida", Rating = 5.7 },
                 };
 
             return Ok(new
