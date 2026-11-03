@@ -3,6 +3,7 @@ name: Build and Deploy to Azure App Service
 on:
   push:
     branches: [ "main" ] # Jab bhi main branch par push hoga, yeh pipeline chalegi
+    workflow_dispatch: # Isse GitHub par manual "Run workflow" ka button aa jayega
 
 jobs:
   build-and-deploy:
