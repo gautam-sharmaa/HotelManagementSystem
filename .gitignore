@@ -3,3 +3,4 @@
 .vs/
 *.suo
 *.user
+appsettings.Development.json
