@@ -34,4 +34,10 @@
     <ProjectReference Include="..\HotelManagementSystem.Common\HotelManagementSystem.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
