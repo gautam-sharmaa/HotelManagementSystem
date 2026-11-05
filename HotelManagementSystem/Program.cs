@@ -1,6 +1,7 @@
 using HotelManagementSystem.Data;
 using HotelManagementSystem.Data.Seed;
 using HotelManagementSystem.Models;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,6 +45,11 @@ if (app.Environment.IsDevelopment())
 
     app.UseSwaggerUI();
 }
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+                        {
+                            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+                        });
+// ---------------------------------------------------------
 
 app.UseHttpsRedirection();
 
