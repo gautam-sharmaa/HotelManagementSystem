@@ -9,7 +9,7 @@ namespace HotelManagementSystem.Controllers
         [HttpGet]
         public IActionResult Get()
         {
-            return Ok("Healthy");
+            return Ok("Healthy application are running");
         }
 
     }
