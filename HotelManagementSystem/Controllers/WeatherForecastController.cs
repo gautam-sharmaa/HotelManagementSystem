@@ -34,11 +34,14 @@ namespace HotelManagementSystem.Controllers
                 new { Id = 4, Name = "Marriott Resort", Location = "Goa", Rating = 4.7 },
                 new { Id = 5, Name = "Sprectrum Mall of Noida", Location = "Noida", Rating = 5.7 },
                 new { Id = 6, Name = "Karigari", Location = "Noida Sec-50", Rating = 4.7 },
+                new { Id = 6, Name = "DLF mall", Location = "Noida Sec-18", Rating = 4.7 },
+                new { Id = 6, Name = "GIP mall", Location = "Noida Sec-18", Rating = 4.7 },
+                new { Id = 6, Name = "Garden Galleria", Location = "Noida Sec-18", Rating = 4.7 },
                 };
 
             return Ok(new
             {
-                Message = "Hotel List fetched successfully from new image!",
+                Message = "Hotel List fetched successfully from new image with Managed Identity!",
                 Total = hotels.Length,
                 Data = hotels
             });
