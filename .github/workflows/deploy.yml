@@ -55,7 +55,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: mandatory   # <--- Ye sabse important hai! GitHub ko OIDC token maangne ki permission deta hai.
+  id-token: write   # <--- Ye sabse important hai! GitHub ko OIDC token maangne ki permission deta hai.
   contents: read
 
 jobs:
