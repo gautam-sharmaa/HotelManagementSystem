@@ -1,61 +1,12 @@
-# name: Build and Deploy to Azure App Service
-
-# # on:
-# #   workflow_dispatch: # Ab yeh sirf aur sirf tabhi chalega jab aap GitHub par manual button dabayenge!
-# on:
-#   push:
-#     branches: [ "main" ] # Jab bhi main branch par push hoga, yeh pipeline chalegi
-#     #workflow_dispatch: # Isse GitHub par manual "Run workflow" ka button aa jayega aur automate bi hoga 
-
-# jobs:
-#   build-and-deploy:
-#     runs-on: ubuntu-latest
-
-#     steps:
-#     # 1. Code ko GitHub se runner par download karna
-#     - name: Checkout code
-#       uses: actions/checkout@v3
-
-#     # 2. Azure Container Registry (ACR) me Login karna
-#     - name: Log in to ACR
-#       uses: azure/docker-login@v1
-#       with:
-#         login-server: hotelmanagementacr.azurecr.io
-#         username: ${{ secrets.ACR_USERNAME }}
-#         password: ${{ secrets.ACR_PASSWORD }}
-
-#     # 3. Docker Image Build karna aur ACR par Push karna (using unique git commit hash as tag)
-#     - name: Build and push Docker image
-#       run: |
-#         docker build -f HotelManagementSystem/Dockerfile -t hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }} .
-#         docker push hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }}
-
-#     # 4. Azure me login karna (Service Principal ya Azure Login action se)
-#     - name: Azure Login
-#       uses: azure/login@v1
-#       with:
-#         creds: ${{ secrets.AZURE_CREDENTIALS }}
-
-#     # 5. Azure App Service ki image update karna naye tag ke sath
-#     - name: Update App Service Container Image
-#       run: |
-#         az webapp config container set --name HotelManagement-App --resource-group HotelManagementRG --container-image-name hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }}
-
-#     # 6. App Service ko restart karna taaki naya image load ho jaye
-#     - name: Restart App Service
-#       run: |
-#         az webapp restart --name HotelManagement-App --resource-group HotelManagementRG
-
-
-name: Secure Passwordless Build and Deploy (OIDC)
+name: Secure Passwordless Build and Deploy (OIDC & ACA)
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["aca-test" ]
   workflow_dispatch:
 
 permissions:
-  id-token: write   # <--- Ye sabse important hai! GitHub ko OIDC token maangne ki permission deta hai.
+  id-token: write
   contents: read
 
 jobs:
@@ -63,33 +14,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    # 1. Password-less Azure Login using OIDC (No secrets/passwords needed!)
-    - name: Azure Login via OIDC
-      uses: azure/login@v2
-      with:
-        client-id: ${{ secrets.AZURE_CLIENT_ID }}
-        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Azure Login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-    # 2. Log in to ACR using Azure CLI token (Bina username/password ke!)
-    - name: ACR Login via Azure CLI
-      run: |
-        az acr login --name hotelmanagementacr
+      - name: ACR Login via Azure CLI
+        run: |
+          az acr login --name hotelmanagementacr
 
-    # 3. Build and Push Docker Image
-    - name: Build and push Docker image
-      run: |
-        docker build -f HotelManagementSystem/Dockerfile -t hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }} .
-        docker push hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }}
+      - name: Build, Push and Extract Image Digest
+        run: |
+          IMAGE_TAG="hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }}"
+          docker build -f HotelManagementSystem/Dockerfile -t $IMAGE_TAG .
+          docker push $IMAGE_TAG
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG)
+          echo "Extracted Immutable Digest: $DIGEST"
+          echo "IMAGE_DIGEST=$DIGEST" >> $GITHUB_ENV
 
-    # 4. Update App Service Container Image (Managed Identity pulls it automatically)
-    - name: Update App Service Container Image
-      run: |
-        az webapp config container set --name HotelManagement-App --resource-group HotelManagementRG --container-image-name hotelmanagementacr.azurecr.io/hotelmanagementsystem:${{ github.sha }}
-
-    - name: Restart App Service
-      run: |
-        az webapp restart --name HotelManagement-App --resource-group HotelManagementRG
+      - name: Deploy Immutable Digest to Azure Container Apps
+        run: |
+          az containerapp update \
+            --name hotelmanagement-container-app \
+            --resource-group HotelManagementRG \
+            --image ${{ env.IMAGE_DIGEST }}
