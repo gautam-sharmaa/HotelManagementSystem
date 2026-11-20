@@ -37,7 +37,7 @@ namespace HotelManagementSystem.Controllers
                 new { Id = 6, Name = "DLF mall", Location = "Noida Sec-18", Rating = 4.7 },
                 new { Id = 6, Name = "GIP mall", Location = "Noida Sec-18", Rating = 4.7 },
                 new { Id = 6, Name = "Garden Galleria", Location = "Noida Sec-18", Rating = 4.7 },
-                new { Id = 6, Name = "M3M Mall", Location = "Gurgaon", Rating = 4.7 },
+                new { Id = 6, Name = "Dasnac", Location = "Noida", Rating = 4.7 },
                 };
 
             return Ok(new
