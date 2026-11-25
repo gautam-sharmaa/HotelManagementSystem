@@ -49,7 +49,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins("https://hotelmanagement-ui.blackglacier-1b781875.southindia.azurecontainerapps.io")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
