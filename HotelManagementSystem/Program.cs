@@ -95,12 +95,22 @@ builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? Array.Empty<string>();
+// builder.Services.AddCors(options =>
+// {
+//     options.AddPolicy("AngularPolicy", policy =>
+//     {
+//         policy.WithOrigins(allowedOrigins)
+//               .AllowAnyHeader()
+//               .AllowAnyMethod();
+//     });
+// });
 
+// For Kubernetes AKS 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularPolicy", policy =>
     {
-        policy.WithOrigins(allowedOrigins)
+        policy.WithOrigins("http://20.235.20.48")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });

@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-api-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hotel-api
+  template:
+    metadata:
+      labels:
+        app: hotel-api
+    spec:
+      containers:
+        - name: hotel-api
+          image: hotelmanagementacr.azurecr.io/hotelmanagementsystem:e28a53ad67dc2ad4f1fdcfc45a97c09d36eeff97
+          ports:
+            - containerPort: 8080
