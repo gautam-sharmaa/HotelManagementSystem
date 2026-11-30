@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-api-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hotel-api
+  template:
+    metadata:
+      labels:
+        app: hotel-api
+    spec:
+      containers:
+        - name: hotel-api
+          image: hotelmanagementacr.azurecr.io/hotelmanagementsystem:__IMAGE_TAG__
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-api-secrets
+                  key: DefaultConnection
+            - name: Cors__AllowedOrigins__0
+              value: "__UI_ALLOWED_ORIGIN__"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 15

@@ -1,0 +1,58 @@
+name: Build and Deploy to AKS
+
+on:
+  push:
+    branches:
+      - aks-kubernetes
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Azure Login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build and Push Docker Image
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          ACR_LOGIN_SERVER="${{ vars.ACR_NAME }}.azurecr.io"
+          docker build -f "Hotelmanagemnet\Dockerfile" -t "$ACR_LOGIN_SERVER/hotelmanagementsystem:$IMAGE_TAG" .
+          docker push "$ACR_LOGIN_SERVER/hotelmanagementsystem:$IMAGE_TAG"
+
+      - name: Set AKS Credentials
+        run: |
+          az aks get-credentials \
+            --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} \
+            --name ${{ vars.AKS_CLUSTER_NAME }} \
+            --overwrite-existing
+
+      - name: Apply Kubernetes Secret and Manifests
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          SQL_CONN: ${{ secrets.SQL_CONNECTION_STRING }}
+          UI_ORIGIN: ${{ vars.UI_ALLOWED_ORIGIN }}
+        run: |
+          kubectl create secret generic hotel-api-secrets \
+            --from-literal=DefaultConnection="$SQL_CONN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          sed -i "s|__IMAGE_TAG__|$IMAGE_TAG|g" k8s/api-deployment.yaml
+          sed -i "s|__UI_ALLOWED_ORIGIN__|$UI_ORIGIN|g" k8s/api-deployment.yaml
+
+          kubectl apply -f k8s/api-service.yaml
+          kubectl apply -f k8s/api-deployment.yaml
+          kubectl rollout status deployment/hotel-api-deployment --timeout=180s
