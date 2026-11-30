@@ -14,6 +14,11 @@ spec:
     spec:
       containers:
         - name: hotel-api
-          image: hotelmanagementacr.azurecr.io/hotelmanagementsystem:e28a53ad67dc2ad4f1fdcfc45a97c09d36eeff97
+          image: hotelmanagementacr.azurecr.io/hotelmanagementsystem:c4da0a90e5aa8ac368592f34d749d6c82a8a9c59
           ports:
             - containerPort: 8080
+          env:
+            - name: ConnectionStrings__DefaultConnection
+              value: "Server=hotel-mgmt-sqlserver-2026.database.windows.net;Database=HotelManagementDB;Persist Security Info=False;User ID=sqladminuser;Password=hotel12345@;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+            - name: Cors__AllowedOrigins__0
+              value: "http://20.235.20.48"
