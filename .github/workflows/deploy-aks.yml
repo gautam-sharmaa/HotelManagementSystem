@@ -49,8 +49,7 @@ jobs:
           kubectl create secret generic hotel-api-secrets \
             --from-literal=DefaultConnection="$SQL_CONN" \
             --dry-run=client -o yaml | kubectl apply -f -
-            
-          sed -i "s|__ACR_LOGIN_SERVER__|$ACR_LOGIN_SERVER|g" HotelManagementSystem/k8s/api-deployment.yaml
+
           sed -i "s|__IMAGE_TAG__|$IMAGE_TAG|g" HotelManagementSystem/k8s/api-deployment.yaml
           sed -i "s|__UI_ALLOWED_ORIGIN__|$UI_ORIGIN|g" HotelManagementSystem/k8s/api-deployment.yaml
 

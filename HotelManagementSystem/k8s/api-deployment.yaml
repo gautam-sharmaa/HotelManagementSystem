@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: hotel-api
-          image: __ACR_LOGIN_SERVER__/hotelmanagementsystem-api:__IMAGE_TAG__
+          image: hotelmanagementregistry.azurecr.io/hotelmanagementsystem-api:__IMAGE_TAG__
           ports:
             - containerPort: 8080
           env:
