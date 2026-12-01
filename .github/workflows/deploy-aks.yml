@@ -30,8 +30,8 @@ jobs:
         run: |
           IMAGE_TAG=${{ github.sha }}
           ACR_LOGIN_SERVER="${{ vars.ACR_NAME }}.azurecr.io"
-          docker build -f "Hotelmanagement/Dockerfile" -t "$ACR_LOGIN_SERVER/hotelmanagementsystem:$IMAGE_TAG" .
-          docker push "$ACR_LOGIN_SERVER/hotelmanagementsystem:$IMAGE_TAG"
+          docker build -f "Hotelmanagement/Dockerfile" -t "$ACR_LOGIN_SERVER/hotelmanagementsystem-api:$IMAGE_TAG" .
+          docker push "$ACR_LOGIN_SERVER/hotelmanagementsystem-api:$IMAGE_TAG"
 
       - name: Set AKS Credentials
         run: |
@@ -50,8 +50,8 @@ jobs:
             --from-literal=DefaultConnection="$SQL_CONN" \
             --dry-run=client -o yaml | kubectl apply -f -
 
-          sed -i "s|__IMAGE_TAG__|$IMAGE_TAG|g" k8s/api-deployment.yaml
-          sed -i "s|__UI_ALLOWED_ORIGIN__|$UI_ORIGIN|g" k8s/api-deployment.yaml
+          sed -i "s|__IMAGE_TAG__|$IMAGE_TAG|g" HotelManagementSystem/k8s/api-deployment.yaml
+          sed -i "s|__UI_ALLOWED_ORIGIN__|$UI_ORIGIN|g" HotelManagementSystem/k8s/api-deployment.yaml
 
           kubectl apply -f HotelManagementSystem/k8s/api-service.yaml
           kubectl apply -f HotelManagementSystem/k8s/api-deployment.yaml
