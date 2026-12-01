@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: hotel-api
-          image: ${{ vars.ACR_NAME }}.azurecr.io/hotelmanagementsystem-api:__IMAGE_TAG__
+          image: __ACR_LOGIN_SERVER__/hotelmanagementsystem-api:__IMAGE_TAG__
           ports:
             - containerPort: 8080
           env:
