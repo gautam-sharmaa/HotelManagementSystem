@@ -17,6 +17,13 @@ spec:
           image: hotelmanagementregistry.azurecr.io/hotelmanagementsystem-api:__IMAGE_TAG__
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: "250m"      # 0.25 vCPU guaranteed for scheduling
+              memory: "256Mi"  # 256 MiB RAM guaranteed for scheduling
+            limits:
+              cpu: "500m"      # Max 0.5 vCPU burst allowed
+              memory: "512Mi"  # Max 512 MiB RAM before OOMKilled
           env:
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
