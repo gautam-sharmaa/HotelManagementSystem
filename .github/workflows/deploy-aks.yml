@@ -55,4 +55,5 @@ jobs:
 
           kubectl apply -f HotelManagementSystem/k8s/api-service.yaml
           kubectl apply -f HotelManagementSystem/k8s/api-deployment.yaml
+          kubectl apply -f HotelManagementSystem/k8s/hpa.yaml
           kubectl rollout status deployment/hotel-api-deployment --timeout=180s
