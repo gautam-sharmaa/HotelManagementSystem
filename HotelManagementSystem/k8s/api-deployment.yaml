@@ -24,6 +24,9 @@ spec:
             limits:
               cpu: "500m"      # Max 0.5 vCPU burst allowed
               memory: "512Mi"  # Max 512 MiB RAM before OOMKilled
+          envFrom:
+            - configMapRef:
+                  name: hotel-api-config    
           env:
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
