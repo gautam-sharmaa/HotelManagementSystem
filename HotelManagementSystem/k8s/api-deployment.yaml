@@ -33,7 +33,7 @@ spec:
             - name: JwtSettings__SecretKey
               valueFrom:
                 secretKeyRef:
-                  name: hotel-api-extra-secrets
+                  name: hotel-api-jwt-secrets
                   key: JwtKey      
             - name: Cors__AllowedOrigins__0
               value: "__UI_ALLOWED_ORIGIN__"
